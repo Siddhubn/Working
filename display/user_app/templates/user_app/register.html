@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block title %}Register - Legal Case Compass{% endblock %}
+
+{% block content %}
+<div class="flex flex-col items-center justify-center px-6 py-8 mx-auto">
+    <div class="w-full bg-white rounded-lg shadow-xl md:mt-0 sm:max-w-md xl:p-0">
+        <div class="p-6 space-y-4 md:space-y-6 sm:p-8">
+            <h1 class="text-xl font-bold leading-tight tracking-tight text-gray-900 md:text-2xl text-center">
+                Create an account
+            </h1>
+            <form class="space-y-4 md:space-y-6" action="{% url 'user_app:register' %}" method="POST" novalidate>
+                {% csrf_token %}
+                
+                {% for field in form %}
+                <div>
+                    <label for="{{ field.id_for_label }}" class="block mb-2 text-sm font-medium text-gray-900">{{ field.label }}</label>
+                    <input type="{{ field.field.widget.input_type }}" name="{{ field.name }}" id="{{ field.id_for_label }}" 
+                           class="bg-gray-50 border {% if field.errors %}border-red-500 focus:border-red-500 focus:ring-red-500{% else %}border-gray-300 focus:border-gray-600 focus:ring-gray-600{% endif %} text-gray-900 sm:text-sm rounded-lg block w-full p-2.5" 
+                           placeholder="{% if field.name == 'email' %}Enter your mail ID{% elif 'password' in field.name %}••••••••{% else %}{{ field.label }}{% endif %}" required>
+                    
+                    {# This block will now display the specific password validation errors from Django only when the user's input is invalid. #}
+                    {% if field.errors %}
+                        <div class="mt-2 text-xs text-red-600 space-y-1">
+                        {% for error in field.errors %}
+                            <p>{{ error }}</p>
+                        {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+
+                <button type="submit" class="w-full text-white bg-gray-800 hover:bg-gray-700 focus:ring-4 focus:outline-none focus:ring-gray-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center">Create an account</button>
+                <p class="text-sm font-light text-gray-500 text-center">
+                    Already have an account? <a href="{% url 'user_app:login' %}" class="font-medium text-gray-800 hover:underline">Login here</a>
+                </p>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

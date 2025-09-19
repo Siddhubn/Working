@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Legal Case Compass{% endblock %}
+
+{% block content %}
+<div class="bg-gray-50 min-h-screen">
+    <div class="max-w-7xl mx-auto py-12 px-4 sm:px-6 lg:px-8">
+        
+        <!-- Dashboard Header -->
+        <header class="mb-10">
+            <h1 class="text-3xl font-bold text-gray-900">
+                Welcome, <span class="text-gray-700">{{ user.username }}</span>
+            </h1>
+            <p class="mt-1 text-lg text-gray-600">Your personal legal case dashboard.</p>
+        </header>
+
+        <!-- Main Dashboard Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            
+            <!-- Left Column (Main Actions) -->
+            <div class="lg:col-span-2 space-y-8">
+                
+                <!-- 1. Analyze New Document Card -->
+                <div class="bg-white p-6 rounded-lg shadow-lg transform hover:scale-105 transition-transform duration-300">
+                    <h2 class="text-xl font-semibold text-gray-800 mb-4">Analyze a New Legal Document</h2>
+                    <p class="text-gray-600 mb-6">Upload a court judgment, legal notice, or petition to receive a simplified summary, identify key facts, and get actionable insights.</p>
+                    <div class="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center">
+                        <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                        </svg>
+                        <p class="mt-4 text-sm text-gray-500">Drag & drop your PDF or DOCX file here</p>
+                        <p class="mt-1 text-xs text-gray-400">or</p>
+                        <button class="mt-2 bg-gray-800 text-white font-semibold py-2 px-4 rounded-lg hover:bg-gray-700 transition-colors">
+                            Browse Files
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 2. Recent Analyses Card -->
+                <div class="bg-white p-6 rounded-lg shadow-lg">
+                    <h2 class="text-xl font-semibold text-gray-800 mb-4">Recent Analyses</h2>
+                    <div class="space-y-4">
+                        <!-- Placeholder for a list of recent cases -->
+                        <div class="flex items-center justify-between p-4 border rounded-lg hover:bg-gray-50">
+                            <div>
+                                <p class="font-semibold text-gray-700">Civil Appeal No. 1234 of 2023</p>
+                                <p class="text-sm text-gray-500">Analyzed on: 18 Sep 2025</p>
+                            </div>
+                            <a href="#" class="bg-gray-200 text-gray-800 text-sm font-semibold py-2 px-4 rounded-lg hover:bg-gray-300 transition-colors">View Analysis</a>
+                        </div>
+                        <div class="flex items-center justify-between p-4 border rounded-lg hover:bg-gray-50">
+                            <div>
+                                <p class="font-semibold text-gray-700">Writ Petition (Criminal) No. 567 of 2024</p>
+                                <p class="text-sm text-gray-500">Analyzed on: 15 Sep 2025</p>
+                            </div>
+                            <a href="#" class="bg-gray-200 text-gray-800 text-sm font-semibold py-2 px-4 rounded-lg hover:bg-gray-300 transition-colors">View Analysis</a>
+                        </div>
+                         <p class="text-center text-gray-500 pt-4">No recent analyses found.</p>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Right Column (Tools & Resources) -->
+            <div class="space-y-8">
+                
+                <!-- 3. Document Generation Tools Card -->
+                <div class="bg-white p-6 rounded-lg shadow-lg">
+                    <h2 class="text-xl font-semibold text-gray-800 mb-4">Legal Form Generator</h2>
+                    <p class="text-gray-600 mb-6">Answer a few simple questions to automatically generate legal documents.</p>
+                    <div class="space-y-3">
+                        <a href="#" class="block w-full text-center bg-gray-800 text-white font-semibold py-3 px-4 rounded-lg hover:bg-gray-700 transition-colors">File an RTI</a>
+                        <a href="#" class="block w-full text-center bg-gray-800 text-white font-semibold py-3 px-4 rounded-lg hover:bg-gray-700 transition-colors">Draft an Affidavit</a>
+                        <a href="#" class="block w-full text-center bg-gray-800 text-white font-semibold py-3 px-4 rounded-lg hover:bg-gray-700 transition-colors">Consumer Complaint</a>
+                    </div>
+                </div>
+
+                <!-- 4. Precedent Search Card -->
+                <div class="bg-white p-6 rounded-lg shadow-lg">
+                    <h2 class="text-xl font-semibold text-gray-800 mb-4">Search Precedents</h2>
+                    <p class="text-gray-600 mb-4">Find similar past cases to understand potential outcomes and legal strategies.</p>
+                    <input type="text" placeholder="e.g., 'breach of contract landlord'" class="w-full p-2 border border-gray-300 rounded-lg focus:ring-gray-600 focus:border-gray-600">
+                     <button class="mt-4 w-full bg-gray-200 text-gray-800 font-semibold py-2 px-4 rounded-lg hover:bg-gray-300 transition-colors">
+                            Search
+                        </button>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}
+
