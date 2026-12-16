@@ -10,9 +10,6 @@ INPUT_DIR = "1950"
 CLEAN_TEXT_DIR = "1950_clean"
 ANNOTATIONS_FILE = "annotations.jsonl"
 
-# <<<--- IMPORTANT: PASTE YOUR GEMINI API KEY HERE ---
-GEMINI_API_KEY = "AIzaSyBv2Bf09pPwKn4WkZL9jh3DzLOQqU51jIc"
-
 # --- 2. THE CLEANING FUNCTION ---
 def clean_judgment_text(text):
     """Cleans the raw text extracted from a judgment PDF."""
@@ -91,6 +88,10 @@ def generate_summaries_with_gemini(api_key, judgment_text):
 # --- 4. THE MAIN PROCESSING LOGIC ---
 def process_all_pdfs():
     """Main function to loop through PDFs, clean them, and create the annotation file."""
+    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if not api_key:
+        raise SystemExit("Set GEMINI_API_KEY in your environment before running this script.")
+
     if not os.path.exists(CLEAN_TEXT_DIR):
         os.makedirs(CLEAN_TEXT_DIR)
 
@@ -128,7 +129,7 @@ def process_all_pdfs():
             f_out.write(cleaned_text)
 
         summary_simple, summary_legal = generate_summaries_with_gemini(
-            GEMINI_API_KEY, cleaned_text
+            api_key, cleaned_text
         )
         print("    -> Draft summaries generated.")
 
