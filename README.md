@@ -1,6 +1,6 @@
 # Court Judgment Summarization Prototype
 
-**Live site:** https://siddhubn.github.io/Working/
+**More Clarity at :** https://siddhubn.github.io/Working/
 
 An experiment in presenting court judgments in two formats: plain-language stories and structured legal summaries. It contains a Django demo, a separate Python PDF-to-annotation script, and exploratory Gemma and Mistral fine-tuning scripts.
 
