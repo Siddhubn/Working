@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Legal Case Compass — Judgment summaries and a Django demo</title>
+  <meta name="description" content="Legal Case Compass is a Django demo for court judgments, with scripts that clean PDFs, request two Gemini summaries, and fine-tune Gemma or Mistral.">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0b0b0b">
+  <link rel="canonical" href="https://siddhubn.github.io/Working/">
+  <meta property="og:title" content="Legal Case Compass">
+  <meta property="og:description" content="Legal Case Compass is a Django demo for court judgments, with scripts that clean PDFs, request two Gemini summaries, and fine-tune Gemma or Mistral.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://siddhubn.github.io/Working/">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#content">Legal Case Compass</a>
+      <nav class="site-nav" aria-label="Sections">
+        <ul>
+          <li><a href="#what">What it is</a></li>
+          <li><a href="#used">Where it's used</a></li>
+          <li><a href="#run">Run locally</a></li>
+          <li><a href="#stack">Tech stack</a></li>
+          <li><a href="#future">Future scope</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="content">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="kicker">Python · Django</p>
+          <h1 id="content" tabindex="-1">Legal Case Compass</h1>
+          <p class="tagline">A local court-judgment demo, plus scripts that clean a PDF and draft two summaries.</p>
+          <ul class="badges" aria-label="Technologies">
+            <li>Python</li>
+            <li>Django 4.2</li>
+            <li>SQLite</li>
+            <li>pdfplumber</li>
+            <li>Gemini</li>
+            <li>Gemma</li>
+            <li>Mistral</li>
+          </ul>
+          <div class="hero-actions">
+            <a class="btn btn-github" href="https://github.com/Siddhubn/Working">View on GitHub</a>
+          </div>
+        </div>
+        <aside class="hero-aside">
+          <svg class="mark" viewBox="0 0 160 160" fill="none" aria-hidden="true">
+            <path d="M32 24h40l22 22v60H32V24z" stroke="#ffffff" stroke-width="3"/>
+            <path d="M72 24v22h22" stroke="#ffffff" stroke-width="3"/>
+            <path d="M44 60h32M44 72h32M44 84h18" stroke="#e10600" stroke-width="3"/>
+            <circle cx="124" cy="124" r="20" stroke="#e10600" stroke-width="3"/>
+            <path d="M124 108v16l10 10" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <dl class="aside-facts">
+            <div>
+              <dt>In the repo</dt>
+              <dd>61 rows in annotations.jsonl</dd>
+            </div>
+            <div>
+              <dt>Each row</dt>
+              <dd>plain story and legal summary</dd>
+            </div>
+            <div>
+              <dt>Web upload</dt>
+              <dd>sample page, no model call</dd>
+            </div>
+          </dl>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section" id="what" aria-labelledby="what-heading">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-index">01</p>
+          <h2 id="what-heading">What it is</h2>
+        </div>
+        <div class="prose">
+          <p>The GitHub repository is <a href="https://github.com/Siddhubn/Working">Siddhubn/Working</a>. The Django templates call the demo Legal Case Compass. The README calls the whole repo a court-judgment summarization prototype. The site, the PDF script, and the training scripts do not call each other.</p>
+          <p>The site lives in <code>display/</code>. You can register, log in, and submit an upload form. <code>logic_app.views.analyze</code> does not read the uploaded file. A POST redirects to the results page, which always renders the same sample case from <code>document_generation_view</code>. The README says the same thing: the web interface does not send uploads to a model.</p>
+          <p><code>process_judgments.py</code> is separate. From the repository root it reads PDFs in <code>1950/</code> with pdfplumber, cleans the text, writes a <code>.txt</code> file per PDF into <code>1950_clean/</code>, and asks <code>gemini-2.5-pro</code> for two drafts. It then replaces <code>annotations.jsonl</code>. The file already in the repo has 61 JSON lines. Each line has <code>file_name</code>, <code>full_text</code>, <code>summary_simple</code>, and <code>summary_legal</code>. The stored paths use backslashes, as in <code>1950\….PDF</code>.</p>
+        </div>
+        <div class="card-grid">
+          <article class="card">
+            <h3>Home and upload</h3>
+            <p>At <code>/</code>, the form posts to <code>/analyze/</code> with a field named <code>document</code>. The button stays disabled until the browser has a file. The view still ignores that file.</p>
+          </article>
+          <article class="card">
+            <h3>Accounts</h3>
+            <p><code>/user/register/</code> saves a Django user with username, email, and password, then sends you to login. <code>/user/login/</code> signs you in and redirects to <code>/output/dashboard/</code>. Logout returns to <code>/</code>.</p>
+          </article>
+          <article class="card">
+            <h3>Sample results</h3>
+            <p><code>/output/generation/</code> shows a fixed property dispute: a summary, key facts, three statute lines, three similar cases, and three suggested documents. Those document links go to <code>#</code>. This view is not login-protected.</p>
+          </article>
+          <article class="card">
+            <h3>Dashboard</h3>
+            <p><code>/output/dashboard/</code> is wrapped in <code>@login_required</code>. The welcome line uses <code>user.username</code>. The upload area, recent cases, form links, and search box are static markup. One line of that template also says no recent analyses were found.</p>
+          </article>
+          <article class="card">
+            <h3>PDF cleaning</h3>
+            <p>The cleaner starts the text at <code>JUDGMENT:</code>, <code>KANIA, HIRALAL J.</code>, or <code>S.R. Das, J.</code> when one of those is present. It drops repeating <code>vs … on &lt;date&gt;</code> lines, drops Indian Kanoon footer lines, and removes quotes, angle brackets, and <code>--- PAGE n ---</code> markers.</p>
+          </article>
+          <article class="card">
+            <h3>Two training scripts</h3>
+            <p><code>train_local.py</code> fine-tunes a local Gemma 2B checkpoint on <code>annotations.jsonl</code> and saves an adapter named <code>LegalCompass-Gemma-v1</code>. <code>fine_tuning.py</code> fine-tunes <code>mistralai/Mistral-7B-Instruct-v0.2</code> and saves <code>LegalCaseCompass-v1</code>. Neither adapter is loaded by Django.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="used" aria-labelledby="used-heading">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-index">02</p>
+          <h2 id="used-heading">Where it's used</h2>
+        </div>
+        <div class="prose">
+          <p>You run this on your own machine. Nothing in the repo points at a deployed host. The README says the prototype is not a legal service. The results page says the summaries and documents are not legal advice.</p>
+        </div>
+        <div class="split-grid">
+          <article class="card">
+            <h3>Click through the demo</h3>
+            <p>Register, sign in, open the upload form, and look at the sample analysis page. That path never leaves the Django process.</p>
+          </article>
+          <article class="card">
+            <h3>Draft summaries from PDFs</h3>
+            <p>Use <code>process_judgments.py</code> when you have text-based judgment PDFs you are allowed to send to Gemini. Back up <code>annotations.jsonl</code> first. The script overwrites it.</p>
+          </article>
+          <article class="card">
+            <h3>A small JSONL you can read</h3>
+            <p>The committed file is 61 records of 1950 judgments, named like Indian Kanoon downloads. Each record already has both draft summaries filled in.</p>
+          </article>
+          <article class="card">
+            <h3>A fine-tune experiment</h3>
+            <p>The README treats training as optional. It needs a GPU, Hugging Face access to the base model, and the local paths those scripts hardcode.</p>
+          </article>
+        </div>
+        <p class="prose">The web “similar cases” are strings in <code>output_app/views.py</code>. They are not computed from <code>annotations.jsonl</code>. Review Gemini drafts before you rely on them. The README says that too.</p>
+      </div>
+    </section>
+
+    <section class="section" id="run" aria-labelledby="run-heading">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-index">03</p>
+          <h2 id="run-heading">Run it locally</h2>
+        </div>
+        <div class="prose">
+          <h3>Prerequisites</h3>
+          <ul class="plain-list">
+            <li>Python 3.10–3.12, in a virtual environment. That sentence is from the README. The README does not print the command that creates the environment.</li>
+            <li>Django is not listed in <code>requirements.txt</code>. The README installs <code>Django&gt;=4.2,&lt;4.3</code> on its own. <code>settings.py</code> says the project was generated with Django 4.2.</li>
+            <li>For the PDF script, the two packages in <code>requirements.txt</code>: <code>pdfplumber</code> and <code>google-generativeai</code>. You also need <code>GEMINI_API_KEY</code> and text-based PDFs in <code>1950/</code>.</li>
+            <li>Training is optional. Package pins are comments in <code>requirment.txt</code> (the filename is spelled that way). <code>pip install -r requirment.txt</code> will not install them.</li>
+          </ul>
+        </div>
+
+        <div class="copyable">
+          <div class="code-bar">
+            <p class="block-label">Clone and run the demo</p>
+            <div class="copy">
+              <button type="button" class="copy-button" command="--copy" commandfor="cmd-demo" aria-label="Copy demo commands">
+                <svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"></use></svg>
+                <svg class="icon icon-check" aria-hidden="true"><use href="#i-check"></use></svg>
+              </button>
+              <span class="tip" role="status"></span>
+            </div>
+          </div>
+          <pre tabindex="0"><code id="cmd-demo">git clone https://github.com/Siddhubn/Working.git
+cd Working
+python -m pip install 'Django&gt;=4.2,&lt;4.3'
+cd display
+python manage.py migrate
+python manage.py runserver</code></pre>
+        </div>
+        <p><code>display/db.sqlite3</code> is already in the repo. It has Django’s auth, session, and migration tables, and no table for judgments. <code>python manage.py check</code> warns <code>staticfiles.W004</code> because <code>STATICFILES_DIRS</code> points at <code>display/static</code> and that folder is not in the repo. The pages still render: <code>base.html</code> loads Tailwind from the CDN.</p>
+        <p>Then open:</p>
+        <ul class="route-list">
+          <li><code>http://127.0.0.1:8000/</code> upload form</li>
+          <li><code>http://127.0.0.1:8000/user/register/</code> register</li>
+          <li><code>http://127.0.0.1:8000/user/login/</code> login</li>
+          <li><code>http://127.0.0.1:8000/output/dashboard/</code> dashboard (login required)</li>
+          <li><code>http://127.0.0.1:8000/output/generation/</code> sample results</li>
+          <li><code>http://127.0.0.1:8000/admin/</code> Django admin</li>
+        </ul>
+
+        <h3>Environment variables</h3>
+        <p>There is no <code>.env</code> file and the code does not load one. Names only, no values:</p>
+        <dl class="env-list">
+          <div>
+            <dt>GEMINI_API_KEY</dt>
+            <dd>Required by <code>process_judgments.py</code>. The script reads it with <code>os.environ.get</code> and exits if it is missing or blank. The Django project never reads it.</dd>
+          </div>
+          <div>
+            <dt>DJANGO_SETTINGS_MODULE</dt>
+            <dd>Optional. <code>manage.py</code>, <code>wsgi.py</code>, and <code>asgi.py</code> set it to <code>display.settings</code> when it is unset.</dd>
+          </div>
+        </dl>
+        <p><code>SECRET_KEY</code>, <code>DEBUG</code>, and <code>ALLOWED_HOSTS</code> are constants in <code>display/display/settings.py</code>. <code>DEBUG</code> is <code>True</code>. <code>ALLOWED_HOSTS</code> is empty. The secret is a placeholder string written in that file, not an environment variable.</p>
+
+        <div class="copyable">
+          <div class="code-bar">
+            <p class="block-label">Annotations from PDFs</p>
+            <div class="copy">
+              <button type="button" class="copy-button" command="--copy" commandfor="cmd-pdf" aria-label="Copy annotation commands">
+                <svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"></use></svg>
+                <svg class="icon icon-check" aria-hidden="true"><use href="#i-check"></use></svg>
+              </button>
+              <span class="tip" role="status"></span>
+            </div>
+          </div>
+          <pre tabindex="0"><code id="cmd-pdf">python -m pip install -r requirements.txt
+python process_judgments.py</code></pre>
+        </div>
+        <p>Run that from the repository root, after <code>GEMINI_API_KEY</code> is set. Put PDFs in <code>1950/</code> first. <code>.gitignore</code> ignores <code>1950/</code> and <code>1950_clean/</code>, so those folders are not in the clone. The script creates <code>1950_clean/</code> if it is missing. If <code>1950/</code> is missing, it prints an error and returns. <code>requirment.txt</code> mentions tesseract. <code>process_judgments.py</code> does not import it, so a scanned PDF with no text layer becomes empty text and is still sent to Gemini.</p>
+
+        <div class="copyable">
+          <div class="code-bar">
+            <p class="block-label">Optional Gemma training</p>
+            <div class="copy">
+              <button type="button" class="copy-button" command="--copy" commandfor="cmd-train" aria-label="Copy Gemma training commands">
+                <svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"></use></svg>
+                <svg class="icon icon-check" aria-hidden="true"><use href="#i-check"></use></svg>
+              </button>
+              <span class="tip" role="status"></span>
+            </div>
+          </div>
+          <pre tabindex="0"><code id="cmd-train">pip3 install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu121
+pip install -q "transformers==4.38.2" "bitsandbytes==0.42.0" "accelerate==0.28.0" "peft==0.9.0" "trl==0.7.11" "datasets==2.18.0"
+huggingface-cli login
+python download_model.py
+python train_local.py</code></pre>
+        </div>
+        <p>Those install lines are copied from the comments in <code>requirment.txt</code>. The CUDA wheel URL there is <code>cu121</code>. <code>download_model.py</code> downloads <code>google/gemma-2b-it</code> and saves it to <code>C:\LCC\models\gemma-2b-it</code>. <code>train_local.py</code> loads that same path, reads <code>annotations.jsonl</code> from the current directory, and tells you to run <code>huggingface-cli login</code> first. Change the Windows path in both files before you run them on another machine.</p>
+
+        <div class="copyable">
+          <div class="code-bar">
+            <p class="block-label">Mistral script</p>
+            <div class="copy">
+              <button type="button" class="copy-button" command="--copy" commandfor="cmd-mistral" aria-label="Copy Mistral script command">
+                <svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"></use></svg>
+                <svg class="icon icon-check" aria-hidden="true"><use href="#i-check"></use></svg>
+              </button>
+              <span class="tip" role="status"></span>
+            </div>
+          </div>
+          <pre tabindex="0"><code id="cmd-mistral">python fine_tuning.py</code></pre>
+        </div>
+        <p><code>fine_tuning.py</code> calls <code>notebook_login()</code> and reads <code>/content/annotations.jsonl</code>. The comments describe a file uploaded to Colab. It loads <code>mistralai/Mistral-7B-Instruct-v0.2</code> in 4-bit and trains for one epoch. <code>push_to_hub</code> is commented out.</p>
+      </div>
+    </section>
+
+    <section class="section" id="stack" aria-labelledby="stack-heading">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-index">04</p>
+          <h2 id="stack-heading">Tech stack</h2>
+        </div>
+        <ul class="stack">
+          <li>
+            <strong>Python</strong>
+            <p>3.10–3.12, from the README. The scripts use the standard library plus the packages below.</p>
+          </li>
+          <li>
+            <strong>Django 4.2</strong>
+            <p>Project package <code>display</code>, apps <code>logic_app</code>, <code>user_app</code>, and <code>output_app</code>. The README pin is <code>Django&gt;=4.2,&lt;4.3</code>. Comments in <code>urls.py</code>, <code>wsgi.py</code>, and <code>asgi.py</code> link to the 5.2 docs. The install line and <code>settings.py</code> say 4.2.</p>
+          </li>
+          <li>
+            <strong>SQLite</strong>
+            <p><code>django.db.backends.sqlite3</code> at <code>display/db.sqlite3</code>. The three app <code>models.py</code> files are empty, so migrate only builds Django’s own tables.</p>
+          </li>
+          <li>
+            <strong>Templates</strong>
+            <p>Django templates. <code>base.html</code> loads Tailwind from <code>cdn.tailwindcss.com</code> and Merriweather plus Roboto from Google Fonts. There is no local CSS build.</p>
+          </li>
+          <li>
+            <strong>pdfplumber</strong>
+            <p>Extracts text page by page in <code>process_judgments.py</code>. Listed in <code>requirements.txt</code>.</p>
+          </li>
+          <li>
+            <strong>google-generativeai</strong>
+            <p>Model id <code>gemini-2.5-pro</code>. Two <code>generate_content</code> calls per PDF, with a two-second sleep between them. A failure returns the string <code>[DRAFT-ERROR] Could not generate summary.</code></p>
+          </li>
+          <li>
+            <strong>Transformers, PEFT, TRL, bitsandbytes</strong>
+            <p>Versions in <code>requirment.txt</code>: transformers 4.38.2, bitsandbytes 0.42.0, accelerate 0.28.0, peft 0.9.0, trl 0.7.11, datasets 2.18.0. Both trainers use 4-bit NF4 and a LoRA rank of 64, and <code>SFTTrainer</code> with <code>max_seq_length</code> 2048.</p>
+          </li>
+          <li>
+            <strong>Gemma and Mistral</strong>
+            <p><code>google/gemma-2b-it</code> in <code>download_model.py</code> and <code>train_local.py</code>. <code>mistralai/Mistral-7B-Instruct-v0.2</code> in <code>fine_tuning.py</code>. Gemma prompts in <code>train_local.py</code> use <code>&lt;start_of_turn&gt;</code> tags. The Mistral script uses a <code>[INST]</code> prompt.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" id="future" aria-labelledby="future-heading">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-index">05</p>
+          <h2 id="future-heading">Future scope</h2>
+        </div>
+        <div class="prose">
+          <p>These are the next steps already visible in the code and the docs, not a new product plan.</p>
+        </div>
+        <ol class="steps">
+          <li>Read <code>request.FILES</code> in <code>logic_app.views.analyze</code>. The view only checks for POST, then redirects to <code>output:document_generation</code>. Replace the fixed <code>case_summary</code>, <code>key_facts</code>, <code>legal_sections</code>, <code>similar_cases</code>, and <code>suggested_documents</code> in <code>document_generation_view</code>, or stop presenting that page as an analysis of the upload.</li>
+          <li>Connect the dashboard controls. The browse button is not a file input. Recent-case links, the RTI, affidavit, and consumer-complaint links, and the results-page document links are <code>href="#"</code>. The precedent search button has no handler. The login page’s “Forgot password?” link is also <code>href="#"</code>, and there is no reset route.</li>
+          <li>Set <code>LOGIN_URL</code> to <code>/user/login/</code>. <code>@login_required</code> on the dashboard uses Django’s default <code>/accounts/login/</code>, and that path is not in <code>display/urls.py</code>.</li>
+          <li>Add <code>display/static</code> or remove it from <code>STATICFILES_DIRS</code>. <code>manage.py check</code> reports <code>staticfiles.W004</code> today. Move <code>SECRET_KEY</code> out of <code>settings.py</code>, and decide what <code>DEBUG = True</code> and an empty <code>ALLOWED_HOSTS</code> should be when this is more than a local demo.</li>
+          <li>Give <code>logic_app</code>, <code>user_app</code>, and <code>output_app</code> models if a judgment should be stored. All three <code>models.py</code> files are the Django starter comment. All three <code>tests.py</code> files only import <code>TestCase</code>.</li>
+          <li>Replace the literal <code>(full prompt)</code> text inside <code>train_local.py</code>. The Gemma training string cuts off there, while <code>process_judgments.py</code> and <code>fine_tuning.py</code> contain the full instructions. Point the Gemma scripts off <code>C:\LCC\models\gemma-2b-it</code>, and point <code>fine_tuning.py</code> off <code>/content/annotations.jsonl</code>, onto the <code>annotations.jsonl</code> at the repository root. <code>notebook_login()</code> is a notebook helper, not a local CLI login.</li>
+          <li>Make one install file that matches the scripts. <code>requirements.txt</code> omits Django and the training packages. <code>requirment.txt</code> is comments, and it lists tesseract for a script that never imports it. Running <code>process_judgments.py</code> also overwrites <code>annotations.jsonl</code>, and the input folder it expects is gitignored.</li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Built by <a href="https://github.com/Siddhubn">Siddharth B N</a></p>
+    </div>
+  </footer>
+
+  <svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true">
+    <symbol id="i-copy" viewBox="0 0 24 24">
+      <rect x="8" y="8" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.75"></rect>
+      <path d="M16 8V5H4v12h3" fill="none" stroke="currentColor" stroke-width="1.75"></path>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24">
+      <path d="M5 12.5 10 17.5 19 7.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path>
+    </symbol>
+  </svg>
+  <script src="script.js"></script>
+</body>
+</html>
